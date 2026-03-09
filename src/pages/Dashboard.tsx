@@ -199,9 +199,9 @@ const Dashboard = () => {
                   )}
 
                   {viewMode === 'day' && (
-                      <div className="mt-4 flex gap-2">
-                        {hasTask && <span className="px-3 py-1 rounded-lg bg-blue-500/10 text-blue-400 text-xs font-mono font-bold border border-blue-500/20">Tasks pending</span>}
-                        {hasExam && <span className="px-3 py-1 rounded-lg bg-yellow-400/10 text-yellow-500 text-xs font-mono font-bold border border-yellow-400/20">Exam Scheduled</span>}
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        {hasTask && <span className="px-3 py-1 rounded-lg bg-blue-500/10 text-blue-400 text-[10px] font-mono font-bold border border-blue-500/20">{tasks.filter(t => isSameDay(new Date(t.deadline), day)).length} Tasks</span>}
+                        {hasExam && <span className="px-3 py-1 rounded-lg bg-yellow-400/10 text-yellow-500 text-[10px] font-mono font-bold border border-yellow-400/20">Exam</span>}
                       </div>
                   )}
                 </motion.div>
@@ -235,15 +235,24 @@ const Dashboard = () => {
                 ))}
 
                 {selectedDateTasks.map(task => (
-                  <div key={`task-${task.id}`} className="flex items-center gap-4 p-4 rounded-xl bg-slate-800/50 border border-slate-700 group transition-all hover:border-slate-600">
+                  <div key={`task-${task.id}`} className={`flex items-center gap-4 p-4 rounded-xl border group transition-all ${task.isCompleted ? 'bg-white/5 border-white/5 opacity-50' : 'bg-slate-800/50 border-slate-700 hover:border-slate-600'}`}>
                     <AlertCircle size={20} className={task.priority === 'High' ? 'text-red-400' : task.priority === 'Medium' ? 'text-amber-400' : 'text-emerald-400'} />
-                    <div className="flex-1">
-                      <div className="text-sm font-semibold text-white">{task.title}</div>
-                      <div className="text-xs text-slate-400 font-mono mt-1">{format(new Date(task.deadline), 'hh:mm a')} • {task.category}</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-semibold text-white truncate flex items-center gap-2">
+                        {task.isCompleted && <span className="text-[8px] px-1.5 py-0.5 bg-white/10 rounded uppercase tracking-widest text-white/40">Done</span>}
+                        {task.title}
+                      </div>
+                      <div className="text-[10px] text-slate-400 font-mono mt-1 flex items-center gap-2 truncate">
+                        <span>{format(new Date(task.deadline), 'hh:mm a')}</span>
+                        <span>•</span>
+                        <span className="text-vit-gold">{task.subject || task.category}</span>
+                        <span>•</span>
+                        <span>{task.taskType || 'Task'}</span>
+                      </div>
                     </div>
                     <button 
                       onClick={() => deleteTask(task.id)}
-                      className="p-2 text-slate-500 hover:text-red-400 hover:bg-slate-800 rounded-lg opacity-0 group-hover:opacity-100 transition-all"
+                      className="p-2 text-slate-500 hover:text-red-400 hover:bg-slate-800 rounded-lg opacity-0 group-hover:opacity-100 transition-all font-light"
                       title="Delete Task"
                     >
                       <Trash2 size={18} />

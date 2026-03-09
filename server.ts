@@ -33,6 +33,9 @@ db.exec(`
     deadline DATETIME,
     category TEXT,
     priority TEXT,
+    subject TEXT,
+    task_type TEXT,
+    is_completed INTEGER DEFAULT 0,
     FOREIGN KEY(user_id) REFERENCES users(id)
   );
 
@@ -66,6 +69,11 @@ db.exec(`
     FOREIGN KEY(club_id) REFERENCES clubs(id)
   );
 `);
+
+// Migration: Add columns to tasks table if they don't exist
+try { db.exec("ALTER TABLE tasks ADD COLUMN subject TEXT;"); } catch (e) {}
+try { db.exec("ALTER TABLE tasks ADD COLUMN task_type TEXT;"); } catch (e) {}
+try { db.exec("ALTER TABLE tasks ADD COLUMN is_completed INTEGER DEFAULT 0;"); } catch (e) {}
 
 async function startServer() {
   const app = express();
@@ -116,10 +124,40 @@ async function startServer() {
   });
 
   app.post("/api/tasks", authenticate, (req: any, res) => {
-    const { title, description, deadline, category, priority } = req.body;
-    const stmt = db.prepare("INSERT INTO tasks (user_id, title, description, deadline, category, priority) VALUES (?, ?, ?, ?, ?, ?)");
-    const result = stmt.run(req.userId, title, description, deadline, category, priority);
-    res.json({ id: result.lastInsertRowid, ...req.body });
+    const { title, description, deadline, category, priority, subject, taskType } = req.body;
+    const stmt = db.prepare("INSERT INTO tasks (user_id, title, description, deadline, category, priority, subject, task_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+    const result = stmt.run(req.userId, title, description, deadline, category, priority, subject, taskType);
+    res.json({ id: result.lastInsertRowid, ...req.body, is_completed: 0 });
+  });
+
+  app.patch("/api/tasks/:id", authenticate, (req: any, res) => {
+    const { id } = req.params;
+    const { title, description, deadline, category, priority, subject, taskType, isCompleted } = req.body;
+    
+    // Build update statement dynamically
+    const fields = [];
+    const values = [];
+    if (title !== undefined) { fields.push("title = ?"); values.push(title); }
+    if (description !== undefined) { fields.push("description = ?"); values.push(description); }
+    if (deadline !== undefined) { fields.push("deadline = ?"); values.push(deadline); }
+    if (category !== undefined) { fields.push("category = ?"); values.push(category); }
+    if (priority !== undefined) { fields.push("priority = ?"); values.push(priority); }
+    if (subject !== undefined) { fields.push("subject = ?"); values.push(subject); }
+    if (taskType !== undefined) { fields.push("task_type = ?"); values.push(taskType); }
+    if (isCompleted !== undefined) { fields.push("is_completed = ?"); values.push(isCompleted ? 1 : 0); }
+
+    if (fields.length === 0) return res.status(400).json({ error: "No fields to update" });
+
+    values.push(id, req.userId);
+    const sql = `UPDATE tasks SET ${fields.join(", ")} WHERE id = ? AND user_id = ?`;
+    const stmt = db.prepare(sql);
+    const result = stmt.run(...values);
+    
+    if (result.changes > 0) {
+      res.json({ success: true });
+    } else {
+      res.status(404).json({ error: "Task not found or unauthorized" });
+    }
   });
 
   app.delete("/api/tasks/:id", authenticate, (req: any, res) => {

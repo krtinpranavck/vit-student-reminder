@@ -32,8 +32,11 @@ export const AcademicsProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         if (data.length === 0) {
           // Provide mock schedule if DB is empty to satisfy UI requirements playfully
           setSchedule([
-            { id: 1, user_id: 1, subject: 'Digital Electronics', type: 'IA2', date: new Date(new Date().getTime() + 86400000 * 4).toISOString() },
-            { id: 2, user_id: 1, subject: 'Software Engineering', type: 'FAT', date: new Date(new Date().getTime() + 86400000 * 12).toISOString() },
+            { id: 1, user_id: 1, subject: 'Digital Electronics', type: 'IA2', date: '2026-03-15T10:00:00.000Z' },
+            { id: 2, user_id: 1, subject: 'Data Structures', type: 'Quiz', date: '2026-03-10T10:00:00.000Z' },
+            { id: 3, user_id: 1, subject: 'Microprocessors', type: 'FAT', date: '2026-03-30T10:00:00.000Z' },
+            { id: 4, user_id: 1, subject: 'Software Engineering', type: 'IA2', date: '2026-03-18T14:00:00.000Z' },
+            { id: 5, user_id: 1, subject: 'Data Structures', type: 'IA2', date: '2026-03-20T10:00:00.000Z' },
           ]);
         } else {
           setSchedule(data);

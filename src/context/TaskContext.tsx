@@ -8,11 +8,15 @@ export interface Task {
   deadline: string;
   category: string;
   priority: "High" | "Medium" | "Low";
+  subject?: string;
+  taskType?: 'Assignment' | 'Quiz' | 'Exam' | 'Lab' | 'Project';
+  isCompleted: boolean;
 }
 
 interface TaskContextType {
   tasks: Task[];
-  addTask: (task: Omit<Task, "id">) => Promise<void>;
+  addTask: (task: Omit<Task, "id" | "isCompleted">) => Promise<void>;
+  updateTask: (id: number, task: Partial<Task>) => Promise<void>;
   deleteTask: (id: number) => Promise<void>;
   loading: boolean;
 }
@@ -32,7 +36,11 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       if (res.ok) {
         const data = await res.json();
-        setTasks(data);
+        setTasks(data.map((t: any) => ({
+          ...t,
+          taskType: t.task_type,
+          isCompleted: !!t.is_completed
+        })));
       }
     } catch(e) {
       console.error(e);
@@ -79,8 +87,30 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const updateTask = async (id: number, task: Partial<Task>) => {
+    try {
+      const body: any = { ...task };
+      if (task.taskType) { body.taskType = task.taskType; }
+      if (task.isCompleted !== undefined) { body.isCompleted = task.isCompleted; }
+
+      const res = await fetch(`/api/tasks/${id}`, {
+        method: "PATCH",
+        headers: { 
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(body),
+      });
+      if (res.ok) {
+        fetchTasks();
+      }
+    } catch(e) {
+      console.error(e);
+    }
+  };
+
   return (
-    <TaskContext.Provider value={{ tasks, addTask, deleteTask, loading }}>
+    <TaskContext.Provider value={{ tasks, addTask, updateTask, deleteTask, loading }}>
       {children}
     </TaskContext.Provider>
   );

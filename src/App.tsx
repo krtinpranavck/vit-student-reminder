@@ -13,6 +13,7 @@ import Hostel from './pages/Hostel';
 import Clubs from './pages/Clubs';
 import Profile from './pages/Profile';
 import Events from './pages/Events';
+import SubjectTasks from './pages/SubjectTasks';
 
 function App() {
   return (
@@ -28,6 +29,7 @@ function App() {
                 <Route element={<Layout />}>
                   <Route path="/dashboard" element={<Dashboard />} />
                   <Route path="/academics" element={<Academics />} />
+                  <Route path="/academics/:subjectName" element={<SubjectTasks />} />
                   <Route path="/hostel" element={<Hostel />} />
                   <Route path="/clubs" element={<Clubs />} />
                   <Route path="/events" element={<Events />} />
