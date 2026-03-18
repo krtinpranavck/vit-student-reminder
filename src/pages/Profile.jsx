@@ -1,17 +1,10 @@
 import React, { useState } from 'react';
-import { User, Shield, Settings, Bell, ChevronRight, Zap, LogOut, Sun, Moon } from '../components/Icons';
+import { User, Shield, Settings, Bell, ChevronRight, Zap, Sun, Moon } from '../components/Icons';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
 
 const Profile = () => {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const [isDarkMode, setIsDarkMode] = useState(true);
-
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
 
   const sections = [
     { icon: User, label: 'Personal Information', desc: 'Manage your name, email, and student ID.' },
@@ -85,12 +78,6 @@ const Profile = () => {
               </button>
             </div>
             
-            <button 
-              onClick={handleLogout}
-              className="logout-btn"
-            >
-              <LogOut size={18} /> Logout of VIT App
-            </button>
           </div>
         </div>
       </div>

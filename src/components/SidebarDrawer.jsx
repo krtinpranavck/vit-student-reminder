@@ -1,21 +1,23 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { 
-  LayoutDashboard, 
-  BookOpen, 
-  Users, 
+import {
+  LayoutDashboard,
+  BookOpen,
+  Users,
   User,
   Utensils,
   Zap,
   Ticket,
   X,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  LogOut
 } from './Icons';
 
 const SidebarDrawer = ({ isOpen, onClose, isCollapsed, onToggleCollapse }) => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   const menuItems = [
     { icon: LayoutDashboard, label: 'Dashboard', path: '/dashboard' },
@@ -157,7 +159,31 @@ const SidebarDrawer = ({ isOpen, onClose, isCollapsed, onToggleCollapse }) => {
         </div>
         
         <div style={footerStyle}>
-          <button 
+          <button
+            onClick={() => { logout(); navigate('/login'); }}
+            style={{
+              display: 'flex',
+              width: '100%',
+              alignItems: 'center',
+              justifyContent: isCollapsed ? 'center' : 'flex-start',
+              gap: isCollapsed ? '0' : '0.5rem',
+              padding: isCollapsed ? '0.75rem' : '0.75rem 1rem',
+              borderRadius: 'var(--radius-md)',
+              backgroundColor: 'rgba(239,68,68,0.1)',
+              color: '#f87171',
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: '0.875rem',
+              fontWeight: 'bold',
+              marginBottom: '0.75rem',
+              transition: 'background-color var(--transition-fast)',
+            }}
+            className="sidebar-logout-btn"
+          >
+            <LogOut size={20} />
+            {!isCollapsed && <span>Logout</span>}
+          </button>
+          <button
             onClick={onToggleCollapse}
             className="collapse-btn hidden-mobile"
             style={collapseBtnStyle}
@@ -219,6 +245,9 @@ const SidebarDrawer = ({ isOpen, onClose, isCollapsed, onToggleCollapse }) => {
         }
         .collapse-btn:hover {
           color: var(--text-primary) !important;
+        }
+        .sidebar-logout-btn:hover {
+          background-color: rgba(239,68,68,0.2) !important;
         }
       `}</style>
     </>
