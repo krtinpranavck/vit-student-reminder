@@ -8,7 +8,7 @@ import { Menu, Zap, Bell, User } from './Icons';
 import { ThemeContext } from '../App';
 
 const Layout = () => {
-  const { user, loading } = useAuth();
+  const { user, loading, profilePic } = useAuth();
   const { tasks } = useTasks();
   const { darkMode, toggleTheme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -170,7 +170,10 @@ const Layout = () => {
             onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--color-vit-gold)'}
             onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border-color)'}
           >
-            <User size={16} color="var(--text-muted)" />
+            {profilePic
+              ? <img src={profilePic} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+              : <User size={16} color="var(--text-muted)" />
+            }
           </div>
         </div>
       </nav>

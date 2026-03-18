@@ -3,12 +3,11 @@ import { User, Shield, Bell, Zap, Sun, Moon, Edit2, Check, X } from '../componen
 import { useAuth } from '../context/AuthContext';
 
 const Profile = () => {
-  const { user } = useAuth();
+  const { user, profilePic, updateProfilePic } = useAuth();
   const [isDarkMode, setIsDarkMode] = useState(
     document.body.classList.contains('dark-mode') || true
   );
   const [isEditing, setIsEditing] = useState(false);
-  const [profilePic, setProfilePic] = useState(null);
   const [editData, setEditData] = useState({
     name: user?.name || 'Krtin Pranav CK',  
     email: user?.email || 'krtinpranav.c2024@vitstudent.ac.in',
@@ -38,7 +37,7 @@ const Profile = () => {
     const file = e.target.files[0];
     if (file) {
       const reader = new FileReader();
-      reader.onloadend = () => setProfilePic(reader.result);
+      reader.onloadend = () => updateProfilePic(reader.result);
       reader.readAsDataURL(file);
     }
   };

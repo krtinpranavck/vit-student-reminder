@@ -6,6 +6,7 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem("token"));
   const [loading, setLoading] = useState(true);
+  const [profilePic, setProfilePic] = useState(localStorage.getItem("profilePic") || null);
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
@@ -14,6 +15,15 @@ export const AuthProvider = ({ children }) => {
     }
     setLoading(false);
   }, [token]);
+
+  const updateProfilePic = (dataUrl) => {
+    setProfilePic(dataUrl);
+    if (dataUrl) {
+      localStorage.setItem("profilePic", dataUrl);
+    } else {
+      localStorage.removeItem("profilePic");
+    }
+  };
 
   const login = async (email, password) => {
     // Mock login logic
@@ -56,12 +66,14 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     setToken(null);
     setUser(null);
+    setProfilePic(null);
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+    localStorage.removeItem("profilePic");
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, register, logout, loading }}>
+    <AuthContext.Provider value={{ user, token, login, register, logout, loading, profilePic, updateProfilePic }}>
       {children}
     </AuthContext.Provider>
   );
