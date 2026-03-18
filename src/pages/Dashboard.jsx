@@ -36,17 +36,15 @@ import {
 } from 'date-fns';
 
 const VIT_DATES = [
-  { name: 'CAT-1 Exam Period',          date: new Date('2025-01-17') },
-  { name: 'Vibrance (Cultural Fest)',    date: new Date('2025-02-21') },
-  { name: 'Mock Registration',           date: new Date('2025-03-20') },
-  { name: 'CAT-2 Exam Period',           date: new Date('2025-03-21') },
-  { name: 'Midsem Feedback Submission',  date: new Date('2025-03-25') },
-  { name: 'Proctor Meeting',             date: new Date('2025-03-28') },
-  { name: 'Hostel Room Registration',    date: new Date('2025-04-01') },
-  { name: 'Da Vinci Day (Tech Fest)',    date: new Date('2025-04-05') },
-  { name: 'Wishlist Registration',       date: new Date('2025-04-10') },
-  { name: 'FFCS Course Registration',   date: new Date('2025-04-15') },
-  { name: 'FAT Exam Period',             date: new Date('2025-05-09') },
+  { name: 'CAT-1 Exam Period',          date: new Date('2026-01-17') },
+  { name: 'Hostel Mock Registration',   date: new Date('2026-03-22') },
+  { name: 'CAT-2 Exam Period',           date: new Date('2026-03-21') },
+  { name: 'Midsem Feedback Submission',  date: new Date('2026-03-25') },
+  { name: 'Proctor Meeting',             date: new Date('2026-03-26') },
+  { name: 'Hostel Room Registration',    date: new Date('2026-04-01') },
+  { name: 'Wishlist Registration',       date: new Date('2026-04-10') },
+  { name: 'FFCS Course Registration',   date: new Date('2026-04-15') },
+  { name: 'FAT Exam Period',             date: new Date('2026-05-09') },
 ];
 
 const SUBJECTS = [
@@ -452,12 +450,7 @@ const Dashboard = () => {
               return (
                 <div
                   key={i}
-                  onClick={() => {
-                    setSelectedDate(day);
-                    const formattedDate = format(day, "yyyy-MM-dd'T'HH:mm");
-                    setNewTask({ ...newTask, deadline: formattedDate });
-                    setIsModalOpen(true);
-                  }}
+                  onClick={() => { setSelectedDate(day); setIsDayDetailsOpen(true); }}
                   className={`calendar-cell ${viewMode === 'day' ? 'calendar-cell-day' : 'calendar-cell-month'} ${isSelected ? 'selected' : ''} ${!isCurrentMonth && viewMode === 'month' ? 'inactive' : ''}`}
                 >
                   <div
@@ -480,7 +473,7 @@ const Dashboard = () => {
                             className="pill-priority-dot"
                             style={{ backgroundColor: getPriorityDotColor(task.priority) }}
                           />
-                          <span className="pill-text">{task.title}</span>
+                          <span className="pill-text">{task.category}</span>
                           <span className="pill-priority-label" style={{
                             fontSize: '0.45rem',
                             fontWeight: 700,
@@ -499,7 +492,7 @@ const Dashboard = () => {
                         .map((exam, idx) => (
                           <div key={`ex-${idx}`} className="category-pill pill-academics">
                             <span className="pill-priority-dot" style={{ backgroundColor: 'var(--color-vit-gold)' }} />
-                            <span className="pill-text">{exam.subject || exam.type}</span>
+                            <span className="pill-text">Academics</span>
                           </div>
                         ))}
                       {allItems.length > 2 && (
@@ -531,6 +524,24 @@ const Dashboard = () => {
             <button onClick={() => setIsDayDetailsOpen(false)} className="modal-close-btn">
               <X size={20} />
             </button>
+            <button onClick={openAddTaskWithDate} style={{
+              position: 'absolute',
+              top: '1.5rem',
+              right: '4rem',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.375rem',
+              padding: '0.375rem 0.75rem',
+              backgroundColor: 'var(--color-vit-gold)',
+              color: '#0f172a',
+              borderRadius: '0.5rem',
+              fontSize: '0.75rem',
+              fontWeight: 700,
+              border: 'none',
+              cursor: 'pointer'
+            }}>
+              <Plus size={14} /> Add Task
+            </button>
             <div className="details-panel no-scrollbar" style={{ marginTop: 0, paddingTop: 0, borderTop: 'none', overflowY: 'auto' }}>
               <h3 className="details-title">
                 <Calendar size={20} color="var(--color-vit-gold)" />
@@ -552,7 +563,7 @@ const Dashboard = () => {
                   </div>
                 ))}
                 {selectedDateTasks.map(task => (
-                  <div key={`task-${task.id}`} className={`detail-item detail-task ${task.isCompleted ? 'completed' : ''}`}>
+                  <div key={`task-${task.id}`} className={`detail-item detail-task ${task.isCompleted ? 'completed' : ''}`} onClick={(e) => { e.stopPropagation(); setTaskDetailPopup(task); }}>
                     <AlertCircle
                       size={20}
                       style={{ background: 'transparent', width: 'auto', height: 'auto', boxShadow: 'none' }}
@@ -584,11 +595,6 @@ const Dashboard = () => {
                 {selectedDateExams.length === 0 && selectedDateTasks.length === 0 && (
                   <div className="empty-state">Nothing scheduled for this day. Free time!</div>
                 )}
-              </div>
-              <div style={{ marginTop: '2rem', display: 'flex', justifyContent: 'center' }}>
-                <button onClick={openAddTaskWithDate} className="btn-modal-add">
-                  <Plus size={18} /> Add New Task
-                </button>
               </div>
             </div>
           </div>

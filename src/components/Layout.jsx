@@ -1,5 +1,5 @@
 import React, { useState, useContext } from 'react';
-import { Outlet, Navigate } from 'react-router-dom';
+import { Outlet, Navigate, useNavigate } from 'react-router-dom';
 import SidebarDrawer from './SidebarDrawer';
 import NotificationDrawer from './NotificationDrawer';
 import { useAuth } from '../context/AuthContext';
@@ -11,6 +11,7 @@ const Layout = () => {
   const { user, loading } = useAuth();
   const { tasks } = useTasks();
   const { darkMode, toggleTheme } = useContext(ThemeContext);
+  const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
@@ -104,6 +105,8 @@ const Layout = () => {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
+    cursor: 'pointer',
+    transition: 'border-color 0.2s',
   };
 
   const mainStyle = {}; // Replaced by .main-content in css
@@ -161,7 +164,12 @@ const Layout = () => {
             )}
           </button>
 
-          <div style={profileIconStyle}>
+          <div
+            style={profileIconStyle}
+            onClick={() => navigate('/profile')}
+            onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--color-vit-gold)'}
+            onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border-color)'}
+          >
             <User size={16} color="var(--text-muted)" />
           </div>
         </div>

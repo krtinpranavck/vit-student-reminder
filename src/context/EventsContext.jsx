@@ -17,10 +17,10 @@ export const EventsProvider = ({ children }) => {
     try {
       // Mock Events
       const mockEvents = [
-        { id: 1, club_id: 1, title: 'Vibrance 2026 Volunteering', date: new Date(new Date().getTime() + 86400000 * 2).toISOString(), location: 'MG Auditorium', club_name: 'IEEE', isCompulsory: true },
-        { id: 2, club_id: 2, title: 'AI Workshop Setup', date: new Date(new Date().getTime() + 86400000 * 5).toISOString(), location: 'AB1 101', club_name: 'AI Club', isCompulsory: false },
-        { id: 3, club_id: 3, title: 'Cultural Fest Duty', date: new Date(new Date().getTime() + 86400000 * 10).toISOString(), location: 'Amphi Theatre', club_name: 'Dance Club', isCompulsory: true },
-        { id: 4, club_id: 1, title: 'Tech Talk Networking', date: new Date(new Date().getTime() + 86400000 * 15).toISOString(), location: 'Netaji Subhash Chandra Block', club_name: 'IEEE', isCompulsory: false },
+        { id: 1, club_id: 1, title: 'Vibrance 2026 Volunteering', date: new Date(new Date().getTime() + 86400000 * 2).toISOString(), location: 'MG Auditorium', club_name: 'IEEE', isCompulsory: true, registrationDeadline: new Date(new Date().getTime() + 86400000 * 3).toISOString(), seatsLeft: 12, totalSeats: 50, status: 'open' },
+        { id: 2, club_id: 2, title: 'AI Workshop Setup', date: new Date(new Date().getTime() + 86400000 * 5).toISOString(), location: 'AB1 101', club_name: 'AI Club', isCompulsory: false, registrationDeadline: new Date(new Date().getTime() + 86400000 * 4).toISOString(), seatsLeft: 0, totalSeats: 30, status: 'closed' },
+        { id: 3, club_id: 3, title: 'Cultural Fest Duty', date: new Date(new Date().getTime() + 86400000 * 10).toISOString(), location: 'Amphi Theatre', club_name: 'Dance Club', isCompulsory: true, registrationDeadline: new Date(new Date().getTime() + 86400000 * 8).toISOString(), seatsLeft: 5, totalSeats: 40, status: 'open' },
+        { id: 4, club_id: 1, title: 'Tech Talk Networking', date: new Date(new Date().getTime() + 86400000 * 15).toISOString(), location: 'Netaji Subhash Chandra Block', club_name: 'IEEE', isCompulsory: false, registrationDeadline: new Date(new Date().getTime() + 86400000 * 12).toISOString(), seatsLeft: 23, totalSeats: 60, status: 'pending' },
       ];
       setEvents(mockEvents);
 

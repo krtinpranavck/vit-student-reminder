@@ -5,7 +5,6 @@ import {
   LayoutDashboard,
   BookOpen,
   Users,
-  User,
   Utensils,
   Zap,
   Ticket,
@@ -22,10 +21,9 @@ const SidebarDrawer = ({ isOpen, onClose, isCollapsed, onToggleCollapse }) => {
   const menuItems = [
     { icon: LayoutDashboard, label: 'Dashboard', path: '/dashboard' },
     { icon: BookOpen, label: 'Academics', path: '/academics' },
-    { icon: Users, label: 'Clubs & Volunteers', path: '/clubs' },
-    { icon: Ticket, label: 'Event Hub', path: '/events' },
+    { icon: Users, label: 'Clubs', path: '/clubs' },
+    { icon: Ticket, label: 'Event', path: '/events' },
     ...(user?.isHosteller ? [{ icon: Utensils, label: 'Hostel', path: '/hostel' }] : []),
-    { icon: User, label: 'Profile Settings', path: '/profile' },
   ];
 
   const drawerWidth = isCollapsed ? '88px' : '260px';

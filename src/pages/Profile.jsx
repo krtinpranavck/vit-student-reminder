@@ -1,10 +1,57 @@
-import React, { useState } from 'react';
-import { User, Shield, Settings, Bell, ChevronRight, Zap, Sun, Moon } from '../components/Icons';
+import React, { useState, useRef } from 'react';
+import { User, Shield, Bell, Zap, Sun, Moon, Edit2, Check, X } from '../components/Icons';
 import { useAuth } from '../context/AuthContext';
 
 const Profile = () => {
   const { user } = useAuth();
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const [isDarkMode, setIsDarkMode] = useState(
+    document.body.classList.contains('dark-mode') || true
+  );
+  const [isEditing, setIsEditing] = useState(false);
+  const [profilePic, setProfilePic] = useState(null);
+  const [editData, setEditData] = useState({
+    name: user?.name || 'Krtin Pranav CK',  
+    email: user?.email || 'krtinpranav.c2024@vitstudent.ac.in',
+    regNo: '22BCE0001',
+    department: 'CSC AIML',
+    year: '2nd Year',
+    block: 'D2',
+    roomNo: '1507',
+    cgpa: '9.24',
+  });
+  const [savedData, setSavedData] = useState({ ...editData });
+  const fileInputRef = useRef(null);
+
+  const toggleTheme = () => {
+    const newMode = !isDarkMode;
+    setIsDarkMode(newMode);
+    if (newMode) {
+      document.body.classList.add('dark-mode');
+      document.documentElement.classList.add('dark');
+    } else {
+      document.body.classList.remove('dark-mode');
+      document.documentElement.classList.remove('dark');
+    }
+  };
+
+  const handlePicChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => setProfilePic(reader.result);
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSave = () => {
+    setSavedData({ ...editData });
+    setIsEditing(false);
+  };
+
+  const handleCancel = () => {
+    setEditData({ ...savedData });
+    setIsEditing(false);
+  };
 
   const sections = [
     { icon: User, label: 'Personal Information', desc: 'Manage your name, email, and student ID.' },
@@ -12,111 +59,206 @@ const Profile = () => {
     { icon: Bell, label: 'Notifications', desc: 'Configure academic and event alerts.' },
   ];
 
-  const toggleTheme = () => {
-    setIsDarkMode(!isDarkMode);
-    document.body.classList.toggle('dark-mode');
-  };
-
   return (
     <div className="profile-wrapper">
+      {/* Header */}
       <header className="profile-header">
-        <div className="avatar-container">
+        <div className="avatar-container" onClick={() => fileInputRef.current.click()}>
           <div className="avatar">
-            <User size={64} className="icon-muted" />
+            {profilePic
+              ? <img src={profilePic} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+              : <User size={64} className="icon-muted" />
+            }
+            <div className="avatar-overlay">
+              <span style={{ fontSize: '1.2rem' }}>📷</span>
+              <span>Change Photo</span>
+            </div>
           </div>
           <div className="pro-badge">
             <Zap size={20} className="icon-dark" fill="currentColor" />
           </div>
         </div>
-        <h1 className="user-name">{user?.name || 'Student Name'}</h1>
-        <p className="user-email">{user?.email || 'student@vit.edu.in'}</p>
-      </header>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          style={{ display: 'none' }}
+          onChange={handlePicChange}
+        />
 
-      <div className="profile-grid">
-        <div className="info-card">
-          <h3 className="card-title">Student Status</h3>
-          <div className="info-list">
-            <div className="info-row">
-              <span className="info-label">Registration No.</span>
-              <span className="info-value">22BCE0001</span>
-            </div>
-            <div className="info-row">
-              <span className="info-label">Branch</span>
-              <span className="info-value">CSE (Core)</span>
-            </div>
-            <div className="info-row">
-              <span className="info-label">Hostel Type</span>
-              <span className="info-value">{user?.isHosteller ? 'Hosteller' : 'Day Scholar'}</span>
-            </div>
-            <div className="info-row">
-              <span className="info-label">CGPA</span>
-              <span className="info-value text-gold font-bold">9.24</span>
-            </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <h1 className="user-name">{isEditing ? editData.name : savedData.name}</h1>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            {!isEditing ? (
+              <button
+                onClick={() => setIsEditing(true)}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: '0.4rem',
+                  padding: '0.375rem 0.875rem', borderRadius: '0.5rem',
+                  border: '1px solid var(--color-vit-gold)', color: 'var(--color-vit-gold)',
+                  background: 'transparent', cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem'
+                }}
+              >
+                <Edit2 size={14} /> Edit Profile
+              </button>
+            ) : (
+              <>
+                <button
+                  onClick={handleSave}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '0.4rem',
+                    padding: '0.375rem 0.875rem', borderRadius: '0.5rem',
+                    background: 'var(--color-vit-gold)', color: '#0f172a',
+                    border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem'
+                  }}
+                >
+                  <Check size={14} /> Save
+                </button>
+                <button
+                  onClick={handleCancel}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '0.4rem',
+                    padding: '0.375rem 0.875rem', borderRadius: '0.5rem',
+                    border: '1px solid var(--border-color)', color: 'var(--text-muted)',
+                    background: 'transparent', cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem'
+                  }}
+                >
+                  <X size={14} /> Cancel
+                </button>
+              </>
+            )}
           </div>
         </div>
+        <p className="user-email">{isEditing ? editData.email : savedData.email}</p>
+      </header>
 
-        <div className="info-card">
-          <h3 className="card-title">Preferences</h3>
-          <div className="preferences-list">
-            <div className="preference-item">
-              <div className="pref-info-wrapper">
-                <div className="pref-icon">
-                  <Settings size={20} className="icon-muted" />
-                </div>
-                <div>
-                  <div className="pref-name">Theme Mode</div>
-                  <div className="pref-desc">Light / Dark toggle</div>
-                </div>
+      {/* Personal Info Card */}
+      <div className="info-card">
+        <h3 className="card-title">Personal Info</h3>
+        <div className="info-grid">
+          {/* Left column */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            {[
+              { label: 'Name', key: 'name' },
+              { label: 'Email', key: 'email' },
+              { label: 'Registration No.', key: 'regNo' },
+              { label: 'Department', key: 'department' },
+              { label: 'Year of Study', key: 'year' },
+            ].map(({ label, key }) => (
+              <div key={key} className="info-row">
+                <span className="info-label">{label}</span>
+                {isEditing ? (
+                  <input
+                    className="edit-input"
+                    value={editData[key]}
+                    onChange={e => setEditData(prev => ({ ...prev, [key]: e.target.value }))}
+                  />
+                ) : (
+                  <span className="info-value">{savedData[key]}</span>
+                )}
               </div>
-              <button 
-                onClick={toggleTheme}
-                className={`theme-toggle ${isDarkMode ? 'dark' : 'light'}`}
-              >
-                <div className="toggle-thumb">
-                  {isDarkMode ? <Moon size={12} className="icon-dark" fill="currentColor" /> : <Sun size={12} className="icon-dark" fill="currentColor" />}
-                </div>
-              </button>
+            ))}
+          </div>
+          {/* Right column */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            <div className="info-row">
+              <span className="info-label">CGPA</span>
+              {isEditing ? (
+                <input
+                  className="edit-input"
+                  value={editData.cgpa}
+                  onChange={e => setEditData(prev => ({ ...prev, cgpa: e.target.value }))}
+                />
+              ) : (
+                <span className="info-value text-gold font-bold">{savedData.cgpa}</span>
+              )}
             </div>
-            
+            {user?.isHosteller && (
+              <>
+                <div className="info-row">
+                  <span className="info-label">Block</span>
+                  {isEditing ? (
+                    <input
+                      className="edit-input"
+                      value={editData.block}
+                      onChange={e => setEditData(prev => ({ ...prev, block: e.target.value }))}
+                    />
+                  ) : (
+                    <span className="info-value">{savedData.block}</span>
+                  )}
+                </div>
+                <div className="info-row">
+                  <span className="info-label">Room No.</span>
+                  {isEditing ? (
+                    <input
+                      className="edit-input"
+                      value={editData.roomNo}
+                      onChange={e => setEditData(prev => ({ ...prev, roomNo: e.target.value }))}
+                    />
+                  ) : (
+                    <span className="info-value">{savedData.roomNo}</span>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>
 
+      {/* Preferences Card */}
+      <div className="info-card" style={{ maxHeight: '80px', display: 'flex', alignItems: 'center', padding: '0 2rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+          <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)' }}>Theme</span>
+          <button
+            onClick={toggleTheme}
+            className={`theme-toggle ${isDarkMode ? 'dark' : 'light'}`}
+          >
+            <div className="toggle-thumb">
+              {isDarkMode
+                ? <Moon size={12} className="icon-dark" fill="currentColor" />
+                : <Sun size={12} className="icon-dark" fill="currentColor" />
+              }
+            </div>
+          </button>
+        </div>
+      </div>
+
+      {/* Settings Sections */}
       <div className="sections-list">
         {sections.map((section, i) => (
-          <div 
+          <div
             key={i}
-            className="section-card group"
+            className="section-card"
             style={{ animationDelay: `${i * 0.1}s` }}
           >
             <div className="section-icon-wrapper">
               <section.icon size={24} className="section-icon" />
             </div>
             <div className="section-info">
-              <h4 className="section-name ">{section.label}</h4>
+              <h4 className="section-name">{section.label}</h4>
               <p className="section-desc">{section.desc}</p>
             </div>
-            <ChevronRight size={20} className="chevron-icon" />
           </div>
         ))}
       </div>
 
       <style>{`
         .profile-wrapper {
-            max-width: 56rem; /* max-w-4xl */
+            max-width: 56rem;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            gap: 3rem;
+            gap: 2rem;
             padding-bottom: 3rem;
         }
 
         .profile-header { text-align: center; }
-        
+
         .avatar-container {
             position: relative;
             display: inline-block;
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
+            cursor: pointer;
         }
         .avatar {
             width: 8rem;
@@ -129,10 +271,22 @@ const Profile = () => {
             justify-content: center;
             overflow: hidden;
             box-shadow: 0 0 30px rgba(250, 204, 21, 0.2);
+            position: relative;
         }
         .icon-muted { color: var(--text-muted); }
-        .icon-dark { color: #0f172a; } /* slate-900 */
-        
+        .icon-dark { color: #0f172a; }
+
+        .avatar-overlay {
+            position: absolute; inset: 0; border-radius: 50%;
+            background: rgba(0,0,0,0.5); display: flex;
+            flex-direction: column; align-items: center;
+            justify-content: center; opacity: 0;
+            transition: opacity 0.2s; cursor: pointer;
+            color: var(--text-primary); font-size: 0.7rem; font-weight: 600;
+            gap: 0.25rem;
+        }
+        .avatar-container:hover .avatar-overlay { opacity: 1; }
+
         .pro-badge {
             position: absolute;
             bottom: 0;
@@ -149,10 +303,7 @@ const Profile = () => {
         }
 
         .user-name { font-size: 3rem; font-family: var(--font-display); font-weight: bold; margin-bottom: 0.5rem; color: var(--text-primary); }
-        .user-email { font-size: 0.875rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
-
-        .profile-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; }
-        @media (min-width: 768px) { .profile-grid { grid-template-columns: repeat(2, 1fr); } }
+        .user-email { font-size: 0.875rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-top: 0.5rem; }
 
         .info-card {
             background-color: var(--bg-secondary);
@@ -163,34 +314,32 @@ const Profile = () => {
         }
         .card-title { font-size: 1.25rem; font-family: var(--font-display); font-weight: bold; margin-bottom: 1.5rem; color: var(--text-primary); }
 
-        .info-list { display: flex; flex-direction: column; gap: 1.5rem; }
-        .info-row { display: flex; justify-content: space-between; align-items: center; }
-        .info-label { font-size: 0.625rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
-        .info-value { font-size: 0.875rem; font-family: var(--font-mono); color: rgba(255,255,255,0.8); }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+        @media (min-width: 768px) { .info-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .info-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+        .info-label { font-size: 0.625rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); flex-shrink: 0; }
+        .info-value { font-size: 0.875rem; font-family: var(--font-mono); color: var(--text-primary); }
         .text-gold { color: var(--color-vit-gold); }
 
-        .preferences-list { display: flex; flex-direction: column; gap: 1rem; }
-        .preference-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 1rem;
-            border-radius: 1rem;
-            background-color: rgba(255,255,255,0.02);
-            border: 1px solid rgba(255,255,255,0.1);
+        .edit-input {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 0.5rem;
+            padding: 0.375rem 0.75rem;
+            font-size: 0.875rem;
+            width: 100%;
+            font-family: var(--font-mono);
         }
-        .pref-info-wrapper { display: flex; align-items: center; gap: 1rem; }
-        .pref-icon {
-            width: 2.5rem;
-            height: 2.5rem;
-            background-color: var(--bg-color);
-            border-radius: 0.75rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .edit-input:focus {
+            outline: none;
+            border-color: var(--color-vit-gold);
         }
-        .pref-name { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); }
-        .pref-desc { font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 0.25rem; }
 
         .theme-toggle {
             width: 3.5rem;
@@ -220,27 +369,8 @@ const Profile = () => {
         .theme-toggle.dark .toggle-thumb { transform: translate(1.5rem, -50%); }
         .theme-toggle.light .toggle-thumb { transform: translate(0, -50%); }
 
-        .logout-btn {
-            width: 100%;
-            padding: 1rem;
-            border-radius: 0.75rem;
-            font-size: 0.875rem;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            background-color: rgba(239, 68, 68, 0.1); /* red-500/10 */
-            color: #f87171; /* red-400 */
-            border: none;
-            cursor: pointer;
-            transition: background-color var(--transition-fast);
-            box-shadow: 0 10px 15px -3px rgba(239, 68, 68, 0.05);
-        }
-        .logout-btn:hover { background-color: rgba(239, 68, 68, 0.2); }
+        .sections-list { display: flex; flex-direction: column; gap: 0.75rem; }
 
-        .sections-list { display: flex; flex-direction: column; gap: 1rem; }
-        
         .section-card {
             background-color: var(--bg-secondary);
             border: 1px solid var(--border-color);
@@ -254,7 +384,7 @@ const Profile = () => {
             transition: all var(--transition-normal);
             animation: slideLeft 0.5s ease-out backwards;
         }
-        .section-card:hover { border-color: rgba(255,255,255,0.2); transform: translateX(5px); }
+        .section-card:hover { border-color: var(--border-color); transform: translateX(5px); }
         @keyframes slideLeft { from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 
         .section-icon-wrapper {
@@ -281,9 +411,6 @@ const Profile = () => {
         }
         .section-card:hover .section-name { color: var(--color-vit-gold); }
         .section-desc { font-size: 0.875rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 0.25rem; }
-
-        .chevron-icon { color: rgba(255,255,255,0.4); transition: color var(--transition-fast); }
-        .section-card:hover .chevron-icon { color: var(--color-vit-gold); }
       `}</style>
     </div>
   );
